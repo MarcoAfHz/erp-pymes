@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as ui %}
+
+{% block title %}Productos{% endblock %}
+{% block migas %}<span>Almacén</span><i class="bi bi-chevron-right"></i><span>Productos</span>{% endblock %}
+
+{% set filtros = {}|merge(q ? {q: q} : {})|merge(bajo ? {bajo: 1} : {}) %}
+
+{% block body %}
+<section class="cabecera">
+    <div>
+        <h1 class="cabecera-titulo">Productos</h1>
+        <p class="texto-suave">{{ productos|length }} {{ productos|length == 1 ? 'producto' : 'productos' }}{{ bajo ? ' bajo el stock mínimo' }}</p>
+    </div>
+    {% if is_granted('ROLE_ALMACEN') %}
+        <a class="btn btn-marca" href="{{ path('producto_nuevo') }}"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <form class="filtros" method="get" role="search">
+        <label class="buscador">
+            <i class="bi bi-search"></i>
+            <input type="search" name="q" value="{{ q }}" placeholder="Nombre o referencia" aria-label="Buscar productos">
+        </label>
+        <div class="segmentado" role="group" aria-label="Filtrar por stock">
+            <a class="{{ not bajo ? 'activo' }}" href="{{ path('productos', q ? {q: q} : {}) }}">Todos</a>
+            <a class="{{ bajo ? 'activo' }}" href="{{ path('productos', {bajo: 1}|merge(q ? {q: q} : {})) }}">Bajo mínimo</a>
+        </div>
+        {% if bajo %}<input type="hidden" name="bajo" value="1">{% endif %}
+    </form>
+
+    {% if productos|length == 0 %}
+        <div class="vacio"><i class="bi bi-box-seam"></i><p>{{ q or bajo ? 'No hay productos con ese filtro.' : 'Todavía no hay productos.' }}</p></div>
+    {% else %}
+        <div class="tabla-responsive">
+            <table class="tabla" id="tabla-productos">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-end">PVP con IVA</th>
+                        <th class="text-end">Stock</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos %}
+                        <tr class="fila-enlace">
+                            <td data-titulo="Producto">
+                                <a class="enlace-fila" href="{{ path('producto', {id: producto.id}) }}">
+                                    <strong>{{ producto.nombre }}</strong>
+                                    <small class="d-block texto-suave"><code>{{ producto.sku }}</code></small>
+                                </a>
+                            </td>
+                            <td data-titulo="Precio" class="text-end">{{ ui.euros(producto.precioCentimos) }}</td>
+                            <td data-titulo="PVP con IVA" class="text-end">{{ ui.euros(producto.precioConIvaCentimos) }} <small class="texto-suave">({{ producto.iva }} %)</small></td>
+                            <td data-titulo="Stock" class="text-end"><strong>{{ producto.stock }}</strong> <small class="texto-suave">/ mín. {{ producto.stockMinimo }}</small></td>
+                            <td data-titulo="Estado">{{ ui.stock(producto) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {{ ui.paginacion(pagina, paginas, 'productos', filtros) }}
+    {% endif %}
+</section>
+{% endblock %}

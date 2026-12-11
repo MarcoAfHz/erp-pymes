@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block cuerpo %}
+<main class="acceso">
+    <section class="acceso-panel">
+        <a class="marca" href="{{ path('login') }}">
+            <span class="marca-icono"><i class="bi bi-box-seam"></i></span>
+            <span>Gestiona<small>ERP</small></span>
+        </a>
+
+        <div>
+            <h1 class="acceso-titulo">Inicia sesión</h1>
+            <p class="texto-suave">Clientes, productos y stock de tu empresa en un solo sitio.</p>
+        </div>
+
+        {% if error %}
+            <div class="alert alert-danger aviso mb-0" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>{{ error.messageKey|trans(error.messageData, 'security') }}</span>
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ path('login') }}" class="d-grid gap-3">
+            <div>
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" type="email" id="email" name="_username" value="{{ ultimo_email }}" autocomplete="email" required autofocus>
+            </div>
+            <div>
+                <label class="form-label" for="password">Contraseña</label>
+                <input class="form-control" type="password" id="password" name="_password" autocomplete="current-password" required>
+            </div>
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+            <button class="btn btn-marca btn-lg" type="submit">Entrar</button>
+        </form>
+    </section>
+
+    <section class="acceso-arte" aria-hidden="true">
+        <div class="acceso-tarjeta">
+            <span class="kpi-icono tono-verde"><i class="bi bi-graph-up-arrow"></i></span>
+            <div><small>Valor del inventario</small><strong>48.250 €</strong></div>
+        </div>
+        <div class="acceso-tarjeta">
+            <span class="kpi-icono tono-ambar"><i class="bi bi-exclamation-triangle"></i></span>
+            <div><small>Bajo stock mínimo</small><strong>3 productos</strong></div>
+        </div>
+        <div class="acceso-tarjeta">
+            <span class="kpi-icono tono-azul"><i class="bi bi-buildings"></i></span>
+            <div><small>Clientes activos</small><strong>126</strong></div>
+        </div>
+    </section>
+</main>
+{% endblock %}

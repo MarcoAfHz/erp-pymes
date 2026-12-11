@@ -1,0 +1,25 @@
+{# 123456 céntimos -> "1.234,56 €" #}
+{% macro euros(centimos) %}{{ (centimos / 100)|format_currency('EUR', locale: 'es') }}{% endmacro %}
+
+{% macro stock(producto) %}
+    {%- if not producto.activo -%}
+        <span class="etiqueta etiqueta-gris">De baja</span>
+    {%- elseif producto.stock == 0 -%}
+        <span class="etiqueta etiqueta-roja">Agotado</span>
+    {%- elseif producto.estaBajoMinimo -%}
+        <span class="etiqueta etiqueta-ambar">Bajo mínimo</span>
+    {%- else -%}
+        <span class="etiqueta etiqueta-verde">Disponible</span>
+    {%- endif -%}
+{% endmacro %}
+
+{# Paginación que conserva los filtros de la URL. #}
+{% macro paginacion(pagina, paginas, ruta, filtros = {}) %}
+    {% if paginas > 1 %}
+        <nav class="paginacion" aria-label="Paginación">
+            <a class="boton-icono {{ pagina <= 1 ? 'disabled' }}" href="{{ path(ruta, filtros|merge({pagina: pagina - 1})) }}" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></a>
+            <span>Página {{ pagina }} de {{ paginas }}</span>
+            <a class="boton-icono {{ pagina >= paginas ? 'disabled' }}" href="{{ path(ruta, filtros|merge({pagina: pagina + 1})) }}" aria-label="Página siguiente"><i class="bi bi-chevron-right"></i></a>
+        </nav>
+    {% endif %}
+{% endmacro %}

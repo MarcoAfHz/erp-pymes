@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% set titulo = producto ? 'Editar producto' : 'Nuevo producto' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+{% block migas %}<a href="{{ path('productos') }}">Productos</a><i class="bi bi-chevron-right"></i><span>{{ producto ? producto.sku : 'Nuevo' }}</span>{% endblock %}
+
+{% block body %}
+<section class="cabecera">
+    <div>
+        <h1 class="cabecera-titulo">{{ titulo }}</h1>
+        <p class="texto-suave">{{ producto ? 'El stock se cambia desde la ficha, con un movimiento.' : 'El stock empieza en 0; después registra una entrada de mercancía.' }}</p>
+    </div>
+</section>
+
+<section class="panel panel-estrecho">
+    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+        <div class="row g-3">
+            <div class="col-md-4">{{ form_row(form.sku) }}</div>
+            <div class="col-md-8">{{ form_row(form.nombre) }}</div>
+            <div class="col-12">{{ form_row(form.descripcion) }}</div>
+            <div class="col-md-4">{{ form_row(form.precioCentimos) }}</div>
+            <div class="col-md-4">{{ form_row(form.iva) }}</div>
+            <div class="col-md-4">{{ form_row(form.stockMinimo) }}</div>
+            <div class="col-12">{{ form_row(form.activo) }}</div>
+        </div>
+        <div class="pie-formulario">
+            <a class="btn btn-suave" href="{{ producto ? path('producto', {id: producto.id}) : path('productos') }}">Cancelar</a>
+            <button class="btn btn-marca" type="submit">{{ producto ? 'Guardar cambios' : 'Crear producto' }}</button>
+        </div>
+    {{ form_end(form) }}
+</section>
+{% endblock %}

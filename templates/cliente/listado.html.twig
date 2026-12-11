@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as ui %}
+
+{% block title %}Clientes{% endblock %}
+{% block migas %}<span>Comercial</span><i class="bi bi-chevron-right"></i><span>Clientes</span>{% endblock %}
+
+{% block body %}
+<section class="cabecera">
+    <div>
+        <h1 class="cabecera-titulo">Clientes</h1>
+        <p class="texto-suave">{{ clientes|length }} {{ clientes|length == 1 ? 'cliente' : 'clientes' }}{{ q ? ' que coinciden con «' ~ q ~ '»' }}</p>
+    </div>
+    {% if is_granted('ROLE_VENTAS') %}
+        <a class="btn btn-marca" href="{{ path('cliente_nuevo') }}"><i class="bi bi-plus-lg"></i> Nuevo cliente</a>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <form class="filtros" method="get" role="search">
+        <label class="buscador">
+            <i class="bi bi-search"></i>
+            <input type="search" name="q" value="{{ q }}" placeholder="Nombre, NIF, email o ciudad" aria-label="Buscar clientes">
+        </label>
+        <button class="btn btn-suave" type="submit">Buscar</button>
+        {% if q %}<a class="enlace-suave" href="{{ path('clientes') }}">Quitar filtro</a>{% endif %}
+    </form>
+
+    {% if clientes|length == 0 %}
+        <div class="vacio"><i class="bi bi-buildings"></i><p>{{ q ? 'No hay clientes con esa búsqueda.' : 'Todavía no hay clientes.' }}</p></div>
+    {% else %}
+        <div class="tabla-responsive">
+            <table class="tabla" id="tabla-clientes">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>NIF</th>
+                        <th>Contacto</th>
+                        <th>Ciudad</th>
+                        <th>Estado</th>
+                        <th><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                        <tr>
+                            <td data-titulo="Cliente"><strong>{{ cliente.nombre }}</strong></td>
+                            <td data-titulo="NIF"><code>{{ cliente.nif }}</code></td>
+                            <td data-titulo="Contacto">
+                                {% if cliente.email %}<span class="d-block">{{ cliente.email }}</span>{% endif %}
+                                {% if cliente.telefono %}<small class="texto-suave">{{ cliente.telefono }}</small>{% endif %}
+                                {% if not cliente.email and not cliente.telefono %}<span class="texto-suave">—</span>{% endif %}
+                            </td>
+                            <td data-titulo="Ciudad">{{ cliente.ciudad ?: '—' }}</td>
+                            <td data-titulo="Estado">
+                                <span class="etiqueta {{ cliente.activo ? 'etiqueta-verde' : 'etiqueta-gris' }}">{{ cliente.activo ? 'Activo' : 'Inactivo' }}</span>
+                            </td>
+                            <td class="celda-acciones">
+                                {% if is_granted('CLIENTE_EDITAR', cliente) %}
+                                    <a class="btn btn-suave btn-sm" href="{{ path('cliente_editar', {id: cliente.id}) }}"><i class="bi bi-pencil"></i> Editar</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {{ ui.paginacion(pagina, paginas, 'clientes', q ? {q: q} : {}) }}
+    {% endif %}
+</section>
+{% endblock %}

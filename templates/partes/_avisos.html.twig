@@ -1,0 +1,9 @@
+{% for tipo, mensajes in app.flashes %}
+    {% for mensaje in mensajes %}
+        <div class="alert alert-{{ tipo }} aviso alert-dismissible fade show" role="alert">
+            <i class="bi {{ tipo == 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill' }}"></i>
+            <span>{{ mensaje }}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    {% endfor %}
+{% endfor %}

@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Usuarios{% endblock %}
+{% block migas %}<span>Administración</span><i class="bi bi-chevron-right"></i><span>Usuarios</span>{% endblock %}
+
+{% block body %}
+<section class="cabecera">
+    <div>
+        <h1 class="cabecera-titulo">Usuarios</h1>
+        <p class="texto-suave">Quién puede entrar en el ERP y qué puede hacer.</p>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <section class="panel">
+            <div class="tabla-responsive">
+                <table class="tabla" id="tabla-usuarios">
+                    <thead>
+                        <tr><th>Nombre</th><th>Email</th><th>Rol</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                            <tr>
+                                <td data-titulo="Nombre"><strong>{{ usuario.nombre }}</strong>{% if usuario == app.user %} <small class="texto-suave">(tú)</small>{% endif %}</td>
+                                <td data-titulo="Email">{{ usuario.email }}</td>
+                                <td data-titulo="Rol"><span class="etiqueta etiqueta-azul">{{ usuario.rolPrincipal }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-4">
+        <section class="panel">
+            <h2 class="panel-titulo mb-3"><i class="bi bi-person-plus"></i> Nuevo usuario</h2>
+            {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                {{ form_row(form.nombre) }}
+                {{ form_row(form.email) }}
+                {{ form_row(form.roles) }}
+                {{ form_row(form.password) }}
+                <button class="btn btn-marca w-100" type="submit">Crear usuario</button>
+            {{ form_end(form) }}
+            <ul class="permisos">
+                <li><strong>Administración:</strong> todo, incluidos usuarios y borrar clientes.</li>
+                <li><strong>Ventas:</strong> clientes; consulta productos y stock.</li>
+                <li><strong>Almacén:</strong> productos y movimientos de stock.</li>
+            </ul>
+        </section>
+    </div>
+</div>
+{% endblock %}

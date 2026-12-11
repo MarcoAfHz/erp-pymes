@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../schema.json
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    # Los usuarios se cargan de la base de datos por su email.
+    providers:
+        usuarios:
+            entity:
+                class: App\Entity\Usuario
+                property: email
+
+    # Administración puede hacer todo lo que hacen Ventas y Almacén.
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_VENTAS, ROLE_ALMACEN]
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build|css|js)/)
+            security: false
+        main:
+            lazy: true
+            provider: usuarios
+            user_checker_on_refresh: true
+            form_login:
+                login_path: login
+                check_path: login
+                default_target_path: inicio
+                enable_csrf: true
+            logout:
+                path: logout
+                target: login
+            # Bloquea temporalmente tras 5 intentos fallidos seguidos por usuario e IP.
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+
+    # Solo se aplica la primera regla que coincide.
+    access_control:
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/usuarios, roles: ROLE_ADMIN }
+        - { path: ^/, roles: ROLE_USER }
+
+when@test:
+    security:
+        password_hashers:
+            # En los tests se usa el coste mínimo para que el hash no ralentice la suite.
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

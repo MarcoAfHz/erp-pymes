@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as ui %}
+
+{% block title %}{{ producto.nombre }}{% endblock %}
+{% block migas %}<a href="{{ path('productos') }}">Productos</a><i class="bi bi-chevron-right"></i><span>{{ producto.sku }}</span>{% endblock %}
+
+{% set porcentaje = producto.stockMinimo > 0 ? min(100, producto.stock * 100 / (producto.stockMinimo * 2)) : 100 %}
+
+{% block body %}
+<section class="cabecera">
+    <div>
+        <p class="cabecera-fecha"><code>{{ producto.sku }}</code></p>
+        <h1 class="cabecera-titulo">{{ producto.nombre }}</h1>
+        {% if producto.descripcion %}<p class="texto-suave">{{ producto.descripcion }}</p>{% endif %}
+    </div>
+    {% if is_granted('PRODUCTO_EDITAR', producto) %}
+        <a class="btn btn-suave" href="{{ path('producto_editar', {id: producto.id}) }}"><i class="bi bi-pencil"></i> Editar</a>
+    {% endif %}
+</section>
+
+<section class="kpis kpis-3">
+    <div class="kpi">
+        <span class="kpi-icono tono-marca"><i class="bi bi-boxes"></i></span>
+        <span class="kpi-etiqueta">Stock actual {{ ui.stock(producto) }}</span>
+        <strong class="kpi-valor" data-stock>{{ producto.stock }} <small>uds.</small></strong>
+        <span class="barra-stock {{ producto.estaBajoMinimo ? 'baja' }}"><span style="width: {{ porcentaje }}%"></span></span>
+        <small class="texto-suave">Mínimo: {{ producto.stockMinimo }} uds.</small>
+    </div>
+    <div class="kpi">
+        <span class="kpi-icono tono-verde"><i class="bi bi-tag"></i></span>
+        <span class="kpi-etiqueta">Precio sin IVA</span>
+        <strong class="kpi-valor kpi-valor-texto">{{ ui.euros(producto.precioCentimos) }}</strong>
+        <small class="texto-suave">PVP {{ ui.euros(producto.precioConIvaCentimos) }} con IVA del {{ producto.iva }} %</small>
+    </div>
+    <div class="kpi">
+        <span class="kpi-icono tono-azul"><i class="bi bi-cash-stack"></i></span>
+        <span class="kpi-etiqueta">Valor en almacén</span>
+        <strong class="kpi-valor kpi-valor-texto">{{ ui.euros(producto.stock * producto.precioCentimos) }}</strong>
+        <small class="texto-suave">Stock × precio sin IVA</small>
+    </div>
+</section>
+
+<div class="row g-4">
+    {% if is_granted('PRODUCTO_MOVER_STOCK', producto) %}
+        <div class="col-xl-4">
+            <section class="panel">
+                <h2 class="panel-titulo mb-3"><i class="bi bi-arrow-left-right"></i> Mover stock</h2>
+                {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                    {{ form_row(form.tipo) }}
+                    {{ form_row(form.cantidad) }}
+                    {{ form_row(form.motivo) }}
+                    <button class="btn btn-marca w-100" type="submit">Registrar movimiento</button>
+                {{ form_end(form) }}
+            </section>
+        </div>
+    {% endif %}
+
+    <div class="{{ is_granted('PRODUCTO_MOVER_STOCK', producto) ? 'col-xl-8' : 'col-12' }}">
+        <section class="panel">
+            <div class="panel-cabecera">
+                <h2 class="panel-titulo"><i class="bi bi-clock-history"></i> Historial</h2>
+                <span class="texto-suave">{{ producto.movimientos|length }} movimientos</span>
+            </div>
+            {% if producto.movimientos is empty %}
+                <div class="vacio"><i class="bi bi-inbox"></i><p>Sin movimientos todavía.</p></div>
+            {% else %}
+                <div class="tabla-responsive">
+                    <table class="tabla" id="tabla-movimientos">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th class="text-end">Cantidad</th>
+                                <th class="text-end">Stock</th>
+                                <th>Usuario y motivo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for m in producto.movimientos|slice(0, 25) %}
+                                <tr>
+                                    <td data-titulo="Fecha">{{ m.fecha|date('d/m/Y H:i') }}</td>
+                                    <td data-titulo="Tipo"><span class="etiqueta etiqueta-{{ {entrada: 'verde', salida: 'roja', ajuste: 'azul'}[m.tipo] }}">{{ m.tipoTexto }}</span></td>
+                                    <td data-titulo="Cantidad" class="text-end"><strong class="mov-cantidad {{ m.cantidad >= 0 ? 'positivo' : 'negativo' }}">{{ m.cantidad > 0 ? '+' }}{{ m.cantidad }}</strong></td>
+                                    <td data-titulo="Stock" class="text-end">{{ m.stockResultante }}</td>
+                                    <td data-titulo="Usuario y motivo">
+                                        {{ m.usuario ? m.usuario.nombre : 'Sistema' }}
+                                        {% if m.motivo %}<small class="d-block texto-suave">{{ m.motivo }}</small>{% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

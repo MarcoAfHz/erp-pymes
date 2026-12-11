@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as ui %}
+
+{% set hora = ahora|date('G') %}
+
+{% block migas %}<span>Inicio</span>{% endblock %}
+
+{% block body %}
+<section class="cabecera">
+    <div>
+        <p class="cabecera-fecha">{{ ahora|format_date(pattern: "EEEE, d 'de' MMMM 'de' y", locale: 'es') }}</p>
+        <h1 class="cabecera-titulo">{{ hora < 14 ? 'Buenos días' : (hora < 21 ? 'Buenas tardes' : 'Buenas noches') }}, {{ app.user.nombre|split(' ')|first }}</h1>
+    </div>
+    <div class="acciones">
+        {% if is_granted('ROLE_VENTAS') %}
+            <a class="btn btn-suave" href="{{ path('cliente_nuevo') }}"><i class="bi bi-plus-lg"></i> Cliente</a>
+        {% endif %}
+        {% if is_granted('ROLE_ALMACEN') %}
+            <a class="btn btn-marca" href="{{ path('producto_nuevo') }}"><i class="bi bi-plus-lg"></i> Producto</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="kpis" aria-label="Indicadores">
+    <a class="kpi" href="{{ path('clientes') }}">
+        <span class="kpi-icono tono-azul"><i class="bi bi-buildings"></i></span>
+        <span class="kpi-etiqueta">Clientes activos</span>
+        <strong class="kpi-valor">{{ clientes_activos }}</strong>
+    </a>
+    <a class="kpi" href="{{ path('productos') }}">
+        <span class="kpi-icono tono-marca"><i class="bi bi-box-seam"></i></span>
+        <span class="kpi-etiqueta">Productos a la venta</span>
+        <strong class="kpi-valor">{{ productos_activos }}</strong>
+    </a>
+    <a class="kpi {{ bajo_minimo_total > 0 ? 'kpi-alerta' }}" href="{{ path('productos', {bajo: 1}) }}">
+        <span class="kpi-icono tono-ambar"><i class="bi bi-exclamation-triangle"></i></span>
+        <span class="kpi-etiqueta">Bajo stock mínimo</span>
+        <strong class="kpi-valor">{{ bajo_minimo_total }}</strong>
+    </a>
+    <div class="kpi">
+        <span class="kpi-icono tono-verde"><i class="bi bi-cash-stack"></i></span>
+        <span class="kpi-etiqueta">Valor del inventario</span>
+        <strong class="kpi-valor kpi-valor-texto">{{ ui.euros(valor_inventario) }}</strong>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-xl-5">
+        <section class="panel h-100">
+            <div class="panel-cabecera">
+                <h2 class="panel-titulo"><i class="bi bi-exclamation-triangle text-warning"></i> Reponer pronto</h2>
+                <a class="enlace-suave" href="{{ path('productos', {bajo: 1}) }}">Ver todos</a>
+            </div>
+            {% if bajo_minimo is empty %}
+                <div class="vacio"><i class="bi bi-check2-circle"></i><p>Todo el stock está por encima del mínimo.</p></div>
+            {% else %}
+                <ul class="lista-alertas">
+                    {% for producto in bajo_minimo %}
+                        {% set porcentaje = producto.stockMinimo > 0 ? min(100, producto.stock * 100 / producto.stockMinimo) : 0 %}
+                        <li>
+                            <a href="{{ path('producto', {id: producto.id}) }}">
+                                <span class="alerta-datos">
+                                    <strong>{{ producto.nombre }}</strong>
+                                    <small>{{ producto.sku }} · mínimo {{ producto.stockMinimo }}</small>
+                                </span>
+                                <span class="alerta-stock">
+                                    <strong class="{{ producto.stock == 0 ? 'text-danger' }}">{{ producto.stock }} uds.</strong>
+                                    <span class="barra-stock"><span style="width: {{ porcentaje }}%"></span></span>
+                                </span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-xl-7">
+        <section class="panel h-100">
+            <div class="panel-cabecera">
+                <h2 class="panel-titulo"><i class="bi bi-arrow-left-right"></i> Últimos movimientos de stock</h2>
+            </div>
+            {% if ultimos_movimientos is empty %}
+                <div class="vacio"><i class="bi bi-inbox"></i><p>Todavía no hay movimientos.</p></div>
+            {% else %}
+                <ul class="lista-movimientos">
+                    {% for m in ultimos_movimientos %}
+                        <li>
+                            <span class="mov-icono mov-{{ m.tipo }}">
+                                <i class="bi {{ m.cantidad >= 0 ? 'bi-arrow-down-left' : 'bi-arrow-up-right' }}"></i>
+                            </span>
+                            <span class="mov-datos">
+                                <a href="{{ path('producto', {id: m.producto.id}) }}">{{ m.producto.nombre }}</a>
+                                <small>{{ m.tipoTexto }}{{ m.motivo ? ' · ' ~ m.motivo }} · {{ m.usuario ? m.usuario.nombre : 'Sistema' }}</small>
+                            </span>
+                            <span class="mov-cantidad {{ m.cantidad >= 0 ? 'positivo' : 'negativo' }}">{{ m.cantidad > 0 ? '+' }}{{ m.cantidad }}</span>
+                            <time class="mov-fecha" datetime="{{ m.fecha|date('c') }}">{{ m.fecha|date('d/m H:i') }}</time>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
